@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+    <title>Monitoramento de Temperatura</title>
+
+    <style>
+
+        body{
+            font-family: Arial, Helvetica, sans-serif;
+            background-color:#f4f4f4;
+            text-align:center;
+            margin:40px;
+        }
+
+        h1{
+            color:#333;
+        }
+
+        #status{
+            font-size:20px;
+            margin-bottom:30px;
+            font-weight:bold;
+        }
+
+        .container{
+            display:flex;
+            justify-content:center;
+            gap:20px;
+            flex-wrap:wrap;
+        }
+
+        .card{
+            background:white;
+            width:250px;
+            padding:20px;
+            border-radius:10px;
+            box-shadow:0 2px 8px rgba(0,0,0,.2);
+        }
+
+        .temperatura{
+            font-size:32px;
+            color:#1976d2;
+            margin-top:15px;
+            margin-bottom:15px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<h1>Monitoramento de Sensores</h1>
+
+<div id="status">
+    🔄 Conectando...
+</div>
+
+<div class="container">
+
+    <div class="card">
+
+        <h2>Sala</h2>
+
+        <div id="Sala" class="temperatura">
+            --
+        </div>
+
+        <div id="SalaHora">
+            --
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Server</h2>
+
+        <div id="Server" class="temperatura">
+            --
+        </div>
+
+        <div id="ServerHora">
+            --
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Externo</h2>
+
+        <div id="Externo" class="temperatura">
+            --
+        </div>
+
+        <div id="ExternoHora">
+            --
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    const status = document.getElementById("status");
+
+    const source = new EventSource("/sensores/stream");
+
+    source.onopen = () => {
+
+        status.innerHTML = "🟢 Conectado";
+
+    };
+
+    source.onerror = () => {
+
+        status.innerHTML = "🟠 Reconectando...";
+
+    };
+
+    source.addEventListener("temperatura", function(event){
+
+        const leitura = JSON.parse(event.data);
+
+        document.getElementById(leitura.sensor).innerHTML =
+            leitura.valor.toFixed(2) + " °C";
+
+        const data =
+            new Date(leitura.timestamp);
+
+        document.getElementById(leitura.sensor + "Hora").innerHTML =
+            data.toLocaleTimeString();
+
+    });
+
+</script>
+
+</body>
+
+</html>
